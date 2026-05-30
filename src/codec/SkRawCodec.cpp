@@ -296,6 +296,12 @@ public:
     }
 
     std::unique_ptr<SkMemoryStream> transferBuffer(size_t offset, size_t size) override {
+        // Most valid RAW preview images will not be larger than 100MB.
+        const size_t kMaxPreviewSize = 100 * 1024 * 1024; // 100MB
+        if (size > kMaxPreviewSize) {
+            return nullptr;
+        }
+
         sk_sp<SkData> data(SkData::MakeUninitialized(size));
         if (offset > fStreamBuffer.bytesWritten()) {
             // If the offset is not buffered, read from fStream directly and skip the buffering.
